@@ -1,0 +1,115 @@
+
+AZURE LOGIN/LOGOUT
+az login --use-device-code
+
+az account show
+az account list --output table
+az account set --subscription "<subscription-id-or-name>"
+az account show --output table
+az group list --output table
+az login --tenant db21d142-239b-403b-a998-878b182ebbdc
+
+
+
+AZ ACCOUNT LIST --OUTPUT TABLE:
+
+amitguptajpr80  AzureCloud   6f180a33-2015-4b6c-a9a2-6c680f452498  db21d142-239b-403b-a998-878b182ebbdc [TenantId]  Enabled  True [paid]
+amitguptajpr80  AzureCloud   2fa716f8-0ce8-47d3-a645-7ad6dfb15366  db21d142-239b-403b-a998-878b182ebbdc  Enabled  False
+
+LIST ALL RESOURCE GROUPS IN YOUR SUBSCRIPTION:
+az group list --output table
+
+AZURE DEVOPS:
+
+CONFIGURE: 
+az devops configure --defaults organization=https://dev.azure.com/amitguptajpr project=azure-pipeline
+
+CREATE PROJECT: 
+az devops project create --name azure-dotnet-pipeline --organization https://dev.azure.com/amitguptajpr --visibility private
+
+CREATE PIPELINE:
+az pipelines create --name ai-frontend-apps-ci --description "CI pipeline for li-backend-api" --repository ai-frontend-apps --repository-type tfsgit --branch master --yaml-path azure-pipelines.yml --skip-first-run false
+
+RUN PIPELINE: 
+az pipelines run --name "li-backend-apps"
+az pipelines run --name "ai-frontend-apps-ci" --branch "master"
+
+CREATE REPO
+az repos create --name li-frontend-api --project azure-dot-net-pipeline --organization https://dev.azure.com/amitguptajpr
+az devops project show --project azure-angular-pipeline --organization https://dev.azure.com/amitguptajpr
+az repos create --name ai-frontend-apps --project azure-pipeline --organization https://dev.azure.com/amitguptajpr
+az repos create --name ai-backend-apps --project azure-pipeline --organization https://dev.azure.com/amitguptajpr
+
+
+
+1) az appservice plan create --name webapp-asp-dev --resource-group RG-WebApp-Dev --sku B1 --is-linux
+
+Linux App Service to expect a Node app (like Express)
+2) az webapp create --resource-group RG-WebApp-Dev --plan webapp-asp-dev --name ai-frontend-apps-web-dev --runtime "NODE|20-lts"
+
+# No Node runtime needed
+3) az webapp create --resource-group RG-WebApp-Dev --plan webapp-asp-dev --name ai-frontend-apps-web-dev --deployment-container-image-name <your-nginx-image>
+
+az webapp create \
+  --resource-group RG-WebApp-Dev \
+  --plan webapp-asp-dev \
+  --name ai-frontend-apps-web-dev \
+  --deployment-container-image-name dreamyvisvesvaraya123.azurecr.io/ai-frontend-apps-web-dev:v1
+
+AZURE SUBSCRIPTION HAS NOT YET BEEN REGISTERED
+Fix — Register the Resource Provider:
+az provider register --namespace Microsoft.Web
+az provider register --namespace Microsoft.ContainerRegistry
+az provider show --namespace Microsoft.Web --output table
+
+az webapp config show --name ai-frontend-apps-web-dev --resource-group RG-WebApp-Dev --query "linuxFxVersion"
+az account show --subscription 6f180a33-2015-4b6c-a9a2-6c680f452498
+az account show --subscription 2fa716f8-0ce8-47d3-a645-7ad6dfb15366
+
+
+
+CREATE THE AZURE CONTAINER REGISTRY:
+az acr create --resource-group RG-WebApp-Dev --name dreamyvisvesvaraya123 --sku Basic --admin-enabled true
+az acr show --name dreamyvisvesvaraya123 --resource-group RG-WebApp-Dev
+az acr list --output table
+az acr login --name dreamyvisvesvaraya123
+# Get the registry login server
+az acr show --name dreamyvisvesvaraya123 --query "loginServer" --output tsv
+
+# Tag your image
+docker tag ai-frontend-apps-web-dev:latest dreamyvisvesvaraya123.azurecr.io/ai-frontend-apps-web-dev:v1
+
+# Push the image
+docker push dreamyvisvesvaraya123.azurecr.io/ai-frontend-apps-web-dev:v1
+
+https://ai-frontend-apps-web-dev.azurewebsites.net/
+
+
+Azure Dev Opps
+
+az account management-group create --name Dev
+az account management-group subscription add --name Dev --subscription amitguptajpr80
+az group create --name RG-WebApp-Dev --location southeastasia --subscription amitguptajpr80
+az group create --name RG-DB-Prod --location southeastasia --subscription amitguptajpr80
+
+DOCKER RUNS:  
+docker build -t ai-frontend-apps-web-dev .
+docker run -it -p 8080:80 ai-frontend-apps-web-dev
+
+docker build -t ai-frontend-apps-web-dev D:/Projects/2025/SourceCode/ai-frontend-apps
+
+docker compose -f D:/Projects/2025/SourceCode/ai-frontend-apps/docker-compose.yml up --build
+
+
+
+# List images
+az acr repository show-tags --name dreamyvisvesvaraya123 --repository ai-frontend-apps-web-dev
+
+# Delete a specific image
+az acr repository delete --name dreamyvisvesvaraya123 --image ai-frontend-apps-web-dev:25 --yes
+
+Registry: dreamyvisvesvaraya123   <-- Library
+└── Repository: ai-frontend-apps-web-dev   <-- Bookshelf
+    ├── Tag: latest                        <-- Book edition
+    ├── Tag: v1.0
+    └── Tag: staging
